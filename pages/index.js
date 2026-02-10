@@ -1,78 +1,171 @@
-import Image from "next/image";
-import { Geist, Geist_Mono } from "next/font/google";
+import React, { useState } from "react";
+import axios from "axios";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
+// Standard HTML/Tailwind version - No external UI library needed
+const ClientOnboarding = () => {
+  // Form State
+  const [formData, setFormData] = useState({
+    client_name: "",
+    fb_page_id: "",
+    fb_access_token: "",
+    system_prompt: "You are a helpful assistant...",
+    business_info: "",
+  });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+  const [status, setStatus] = useState({
+    loading: false,
+    success: false,
+    error: "",
+  });
 
-export default function Home() {
+  // Handle Input Change
+  const handleChange = (e) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setStatus({ loading: true, success: false, error: "" });
+
+    try {
+   
+      const N8N_WEBHOOK_URL = "http://localhost:5678/webhook/onboard-client";
+
+      const response = await axios.post(N8N_WEBHOOK_URL, formData, {
+        headers: {
+          "Content-Type": "application/json",
+          "x-api-key": "my-secret-admin-key", 
+        },
+      });
+
+      if (response.status === 200) {
+        setStatus({ loading: false, success: true, error: "" });
+        // Optional: Reset form
+        // setFormData({ ... });
+      }
+    } catch (err) {
+      console.error(err);
+      setStatus({
+        loading: false,
+        success: false,
+        error: "Failed to onboard client. Please check connection.",
+      });
+    }
+  };
+
   return (
-    <div
-      className={`${geistSans.className} ${geistMono.className} flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black`}
-    >
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the index.js file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=default-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=default-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="flex justify-center items-center min-h-screen bg-gray-50 p-4">
+      <div className="w-full max-w-lg bg-white rounded-lg shadow-lg border border-gray-200 overflow-hidden">
+        <div className="p-6 border-b border-gray-100">
+          <h2 className="text-2xl font-bold text-center text-gray-800">
+            New Client Onboarding
+          </h2>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=default-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs/pages/getting-started?utm_source=create-next-app&utm_medium=default-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+        <div className="p-6">
+          <form onSubmit={handleSubmit} className="space-y-4">
+            {/* Client Name */}
+            <div>
+              <label className="block text-sm font-medium mb-1 text-gray-700">
+                Business Name
+              </label>
+              <input
+                className="flex h-10 w-full rounded-md border border-gray-300 bg-transparent px-3 py-2 text-sm placeholder:text-black focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
+                name="client_name"
+                placeholder="e.g. Gym Pro BD"
+                value={formData.client_name}
+                onChange={handleChange}
+                required
+              />
+            </div>
+
+            {/* Page ID */}
+            <div>
+              <label className="block text-sm font-medium mb-1 text-gray-700">
+                Facebook Page ID
+              </label>
+              <input
+                className="flex h-10 w-full rounded-md border border-gray-300 bg-transparent px-3 py-2 text-sm placeholder:text-black focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
+                name="fb_page_id"
+                placeholder="100234858"
+                value={formData.fb_page_id}
+                onChange={handleChange}
+                required
+              />
+            </div>
+
+            {/* Access Token */}
+            <div>
+              <label className="block text-sm font-medium mb-1 text-gray-700">
+                Long-Lived Access Token
+              </label>
+              <input
+                className="flex h-10 w-full rounded-md border border-gray-300 bg-transparent px-3 py-2 text-sm placeholder:text-black focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
+                type="password"
+                name="fb_access_token"
+                placeholder="EAAKv..."
+                value={formData.fb_access_token}
+                onChange={handleChange}
+                required
+              />
+            </div>
+
+            {/* AI Prompt */}
+            <div>
+              <label className="block text-sm font-medium mb-1 text-gray-700">
+                AI Persona (System Prompt)
+              </label>
+              <textarea
+                className="flex min-h-[80px] w-full rounded-md border border-gray-300 bg-transparent px-3 py-2 text-sm placeholder:text-black focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
+                name="system_prompt"
+                placeholder="You are a helpful assistant..."
+                value={formData.system_prompt}
+                onChange={handleChange}
+                rows={3}
+              />
+            </div>
+
+            {/* Business Info */}
+            <div>
+              <label className="block text-sm font-medium mb-1 text-gray-700">
+                Business Knowledge Base
+              </label>
+              <textarea
+                className="flex min-h-[120px] w-full rounded-md border border-gray-300 bg-transparent px-3 py-2 text-sm placeholder:text-black focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
+                name="business_info"
+                placeholder="Opening hours, Pricing list, Services..."
+                value={formData.business_info}
+                onChange={handleChange}
+                rows={5}
+                required
+              />
+            </div>
+
+            {/* Status Messages */}
+            {status.error && (
+              <div className="p-4 rounded-md bg-red-50 border border-red-200 text-red-700 text-sm">
+                {status.error}
+              </div>
+            )}
+
+            {status.success && (
+              <div className="p-4 rounded-md bg-green-50 border border-green-200 text-green-700 text-sm">
+                Success! Workflow cloned and Client activated.
+              </div>
+            )}
+
+            {/* Submit Button */}
+            <button
+              type="submit"
+              className="w-full inline-flex items-center justify-center rounded-md text-sm font-medium bg-blue-600 text-white hover:bg-blue-700 h-10 px-4 py-2 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none"
+              disabled={status.loading}
+            >
+              {status.loading ? "Provisioning..." : "Activate Client System"}
+            </button>
+          </form>
         </div>
-      </main>
+      </div>
     </div>
   );
-}
+};
+
+export default ClientOnboarding;
